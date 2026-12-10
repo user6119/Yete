@@ -25,18 +25,17 @@ main{max-width:1180px;margin:0 auto;padding:8px 20px 40px;display:grid;grid-temp
 .stage{position:relative;aspect-ratio:16/9;background:#0d0c0a;border-radius:10px;overflow:hidden;container-type:inline-size}
 #player,#player iframe{position:absolute;inset:0;width:100%;height:100%}
 .empty{position:absolute;inset:0;display:grid;place-items:center;color:#8d8575;text-align:center;padding:20px}
-.sub{position:absolute;left:0;right:0;bottom:0;padding:10cqw 3cqw 3cqw;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1cqw;background:linear-gradient(transparent,rgba(0,0,0,.35));font-size:calc(1cqw*var(--k))}
-.row{display:flex;flex-wrap:wrap;justify-content:center;gap:0 3.4em;font-size:1em}
+.sub{--u:1cqw;--kz:3.8em;--fz:2.3em;--az:2.4em;--cg:1.5em;position:absolute;left:0;right:0;bottom:0;padding:calc(var(--u)*8) calc(var(--u)*3) calc(var(--u)*3);pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1em;background:linear-gradient(transparent,rgba(0,0,0,.35));font-size:calc(var(--u)*var(--k))}
+@media (orientation:landscape){.stage.fs .sub{--u:1.7vh;--kz:3.2em;--fz:1.9em;--az:2em;--cg:1.6em;padding-top:calc(var(--u)*6);padding-bottom:calc(var(--u)*4);padding-inline:max(calc(var(--u)*3),calc((100% - 177.78vh)/2 + var(--u)*3))}}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--cg);font-size:1em}
 .w{display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;font-weight:900}
-.w i{font-style:normal;color:var(--furi);font-size:2.9em;font-weight:500;min-height:1.3em;line-height:1.3em;white-space:nowrap}
-.w b{font-size:5em;line-height:1.1;white-space:nowrap}
-.w u{text-decoration:none;font-size:3em;line-height:1.3;margin-top:.15em;white-space:nowrap}
-.plain{color:#fff;font-weight:900;text-align:center;font-size:4.4em}
+.w i{font-style:normal;color:var(--furi);font-size:var(--fz);font-weight:500;min-height:1.3em;line-height:1.3em;white-space:nowrap}
+.w b{font-size:var(--kz);line-height:1.1;white-space:nowrap}
+.w u{text-decoration:none;font-size:var(--az);line-height:1.3;margin-top:.15em;white-space:nowrap}
+.plain{color:#fff;font-weight:900;text-align:center;font-size:var(--kz)}
 .plain small{display:block;font-size:.6em}
 .w i,.w b,.w u,.plain,.plain small{--o:max(.045em,.7px);text-shadow:calc(var(--o)*-1) 0 #000,var(--o) 0 #000,0 calc(var(--o)*-1) #000,0 var(--o) #000,calc(var(--o)*-1) calc(var(--o)*-1) #000,var(--o) calc(var(--o)*-1) #000,calc(var(--o)*-1) var(--o) #000,var(--o) var(--o) #000,0 .08em .3em rgba(0,0,0,.55)}
-.xfs{display:none;position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:3;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.3);padding:4px 16px;border-radius:999px}
 .stage.fs{aspect-ratio:auto;border-radius:0}
-.stage.fs .xfs{display:block}
 .stage.pfs{position:fixed;inset:0;z-index:100;width:100%;height:100%}
 .nofuri .w i{visibility:hidden}.noarti .w u{visibility:hidden}
 .tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:14px;color:var(--mute);font-size:13px}
@@ -76,7 +75,6 @@ code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:13px}
       <div id="player"></div>
       <div class="empty" id="empty">Tempel link YouTube di atas,<br>lalu buka file subtitle.</div>
       <div class="sub" id="sub"></div>
-      <button class="xfs" id="xfs" aria-label="Keluar layar penuh">✕ Keluar</button>
     </div>
     <div class="tools">
       <div class="group"><button id="prev" title="Kalimat sebelumnya (←)">‹</button><button id="next" title="Kalimat berikutnya (→)">›</button></div>
@@ -216,6 +214,7 @@ async function enterFs(){
     try{await r.call(stage);try{await screen.orientation.lock('landscape')}catch(e){}}
     catch(e){stage.classList.add('pfs')}
   }else stage.classList.add('pfs');
+  if(stage.classList.contains('pfs'))history.pushState({pfs:1},'');
   syncFs();
 }
 function exitFs(){
@@ -229,7 +228,7 @@ function exitFs(){
   syncFs();
 }));
 $('#fs').onclick=()=>(isFs()||stage.classList.contains('pfs'))?exitFs():enterFs();
-$('#xfs').onclick=exitFs;
+window.addEventListener('popstate',()=>{if(stage.classList.contains('pfs')){stage.classList.remove('pfs');syncFs()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.contains('pfs'))exitFs()});
 
 /* ---------- Impor ---------- */

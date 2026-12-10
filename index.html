@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#efeae0;--panel:#f8f5ee;--ink:#26231e;--mute:#7a7366;--line:#d9d2c3;--acc:#8a4b34;--furi:#f1c04a;--k:1}
+:root{--bg:#efeae0;--panel:#f8f5ee;--ink:#26231e;--mute:#7a7366;--line:#d9d2c3;--acc:#8a4b34;--furi:#f1c04a}
 @media(prefers-color-scheme:dark){:root{--bg:#171512;--panel:#201d19;--ink:#ece6da;--mute:#9a9283;--line:#343029;--acc:#d08a62}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif}
@@ -22,12 +22,13 @@ button:hover,.btn:hover{border-color:var(--acc)}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 main{max-width:1180px;margin:0 auto;padding:8px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px}
 @media(max-width:860px){main{grid-template-columns:1fr}}
-.stage{position:relative;aspect-ratio:16/9;background:#0d0c0a;border-radius:10px;overflow:hidden;container-type:inline-size}
+.stage{--kp:1;--kl:1;--gp:1;--gl:1;--k:var(--kp);--g:var(--gp);position:relative;aspect-ratio:16/9;background:#0d0c0a;border-radius:10px;overflow:hidden;container-type:inline-size}
+@media (orientation:landscape){.stage{--k:var(--kl);--g:var(--gl)}}
 #player,#player iframe{position:absolute;inset:0;width:100%;height:100%}
 .empty{position:absolute;inset:0;display:grid;place-items:center;color:#8d8575;text-align:center;padding:20px}
 .sub{--u:1cqw;--kz:3.8em;--fz:2.3em;--az:2.4em;--cg:1.5em;position:absolute;left:0;right:0;bottom:0;padding:calc(var(--u)*8) calc(var(--u)*3) calc(var(--u)*3);pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1em;background:linear-gradient(transparent,rgba(0,0,0,.35));font-size:calc(var(--u)*var(--k))}
-@media (orientation:landscape){.stage.fs .sub{--u:1.7vh;--kz:3.2em;--fz:1.9em;--az:2em;--cg:1.6em;padding-top:calc(var(--u)*6);padding-bottom:calc(var(--u)*4);padding-inline:max(calc(var(--u)*3),calc((100% - 177.78vh)/2 + var(--u)*3))}}
-.row{display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--cg);font-size:1em}
+@media (orientation:landscape){.sub{--u:.955cqw;--kz:3.2em;--fz:1.9em;--az:2em;--cg:1.6em}.stage.fs .sub{--u:1.7vh;padding-top:calc(var(--u)*6);padding-bottom:calc(var(--u)*4);padding-inline:max(calc(var(--u)*3),calc((100% - 177.78vh)/2 + var(--u)*3))}}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:0 calc(var(--cg)*var(--g));font-size:1em}
 .w{display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;font-weight:900}
 .w i{font-style:normal;color:var(--furi);font-size:var(--fz);font-weight:500;min-height:1.3em;line-height:1.3em;white-space:nowrap}
 .w b{font-size:var(--kz);line-height:1.1;white-space:nowrap}
@@ -56,6 +57,16 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 textarea{width:100%;height:170px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.5 ui-monospace,monospace}
 code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:13px}
 .fmt{font-size:13px;color:var(--mute)}
+.sheet{position:fixed;inset:auto 12px 12px 12px;margin:0 auto;width:auto;max-width:380px;z-index:20;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+@media (orientation:landscape){.sheet{inset:auto 12px 12px auto;margin:0;width:340px}}
+.shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sheet fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 8px;padding:6px 10px 8px}
+.sheet fieldset.on{border-color:var(--acc)}
+.sheet legend{font-size:12px;color:var(--mute);padding:0 6px}
+.sheet fieldset.on legend::after{content:" · sedang dipakai";color:var(--acc)}
+.sheet label{display:grid;grid-template-columns:78px 1fr 44px;align-items:center;gap:8px;font-size:13px}
+.sheet input[type=range]{width:100%;accent-color:var(--acc)}
+.sheet output{text-align:right;color:var(--mute);font-size:12px}
 </style>
 </head>
 <body>
@@ -85,7 +96,7 @@ code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:13px}
       <button id="fs">Layar penuh</button>
       <span class="sp"></span>
       <div class="group">Geser <button id="om">−</button><span id="ov" style="min-width:44px;text-align:center">0.0s</span><button id="op">+</button></div>
-      <div class="group">Ukuran <button id="sm">A−</button><button id="sp">A+</button></div>
+      <button id="tamp">Tampilan</button>
     </div>
   </section>
   <aside class="side">
@@ -93,6 +104,19 @@ code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:13px}
     <div id="list"><div class="hint">Belum ada subtitle. Buka file <code>.ass</code>, <code>.srt</code>, <code>.vtt</code>, atau coba contoh.<br><br><button id="demo">Muat contoh</button></div></div>
   </aside>
 </main>
+
+<dialog id="set" class="sheet">
+  <div class="shead"><b>Tampilan subtitle</b><button id="sclose">Tutup</button></div>
+  <fieldset data-o="p"><legend>Potret</legend>
+    <label>Ukuran <input type="range" id="kp" min=".5" max="2" step=".05"><output></output></label>
+    <label>Jarak kata <input type="range" id="gp" min="0" max="3" step=".05"><output></output></label>
+  </fieldset>
+  <fieldset data-o="l"><legend>Landscape</legend>
+    <label>Ukuran <input type="range" id="kl" min=".5" max="2" step=".05"><output></output></label>
+    <label>Jarak kata <input type="range" id="gl" min="0" max="3" step=".05"><output></output></label>
+  </fieldset>
+  <button id="sreset">Atur ulang</button>
+</dialog>
 
 <dialog id="dlg">
   <h3 style="margin-top:0;font-family:'Shippori Mincho',serif">Tempel subtitle</h3>
@@ -104,7 +128,7 @@ code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:13px}
 <script>
 const $=s=>document.querySelector(s);
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-let player,ready=false,pending=store.get('yt'),cues=[],cur=-1,offset=0,k=1;
+let player,ready=false,pending=store.get('yt'),cues=[],cur=-1,offset=0;
 
 /* ---------- YouTube ---------- */
 const ytId=u=>{u=u.trim();const m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:/^[\w-]{11}$/.test(u)?u:null};
@@ -199,8 +223,6 @@ $('#arti').onchange=e=>$('#stage').classList.toggle('noarti',!e.target.checked);
 $('#speed').onchange=e=>player&&player.setPlaybackRate&&player.setPlaybackRate(+e.target.value);
 const setOff=d=>{offset=Math.round((offset+d)*10)/10;$('#ov').textContent=(offset>0?'+':'')+offset.toFixed(1)+'s'};
 $('#om').onclick=()=>setOff(-.5);$('#op').onclick=()=>setOff(.5);
-const setK=d=>{k=Math.min(1.6,Math.max(.6,k+d));$('#stage').style.setProperty('--k',k)};
-$('#sm').onclick=()=>setK(-.1);$('#sp').onclick=()=>setK(.1);
 document.onkeydown=e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
 
@@ -230,6 +252,26 @@ function exitFs(){
 $('#fs').onclick=()=>(isFs()||stage.classList.contains('pfs'))?exitFs():enterFs();
 window.addEventListener('popstate',()=>{if(stage.classList.contains('pfs')){stage.classList.remove('pfs');syncFs()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.contains('pfs'))exitFs()});
+
+/* ---------- Tampilan: ukuran dan jarak kata, potret/landscape terpisah ---------- */
+const DEF={kp:1,kl:1,gp:1,gl:1};
+let ui={...DEF};
+try{const v=JSON.parse(store.get('ui')||'{}');for(const n in DEF)if(typeof v[n]==='number')ui[n]=v[n]}catch(e){}
+const setPanel=$('#set');
+function applyUi(){
+  for(const n in DEF){
+    stage.style.setProperty('--'+n,ui[n]);
+    const el=$('#'+n);el.value=ui[n];el.nextElementSibling.textContent=Math.round(ui[n]*100)+'%';
+  }
+}
+for(const n in DEF)$('#'+n).oninput=e=>{ui[n]=+e.target.value;store.set('ui',JSON.stringify(ui));applyUi()};
+$('#sreset').onclick=()=>{ui={...DEF};store.set('ui',JSON.stringify(ui));applyUi()};
+$('#tamp').onclick=()=>setPanel.open?setPanel.close():setPanel.show();
+$('#sclose').onclick=()=>setPanel.close();
+const mqL=matchMedia('(orientation:landscape)');
+const markUi=()=>document.querySelectorAll('#set fieldset').forEach(f=>f.classList.toggle('on',(f.dataset.o==='l')===mqL.matches));
+mqL.addEventListener('change',markUi);
+applyUi();markUi();
 
 /* ---------- Impor ---------- */
 $('#file').onchange=async e=>{const f=e.target.files[0];if(f){setCues(await f.text());e.target.value=''}};

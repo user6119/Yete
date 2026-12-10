@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kotoba — nonton dan belajar</title>
+<title>山sub — nonton dan belajar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;900&display=swap" rel="stylesheet">
 <style>
@@ -27,12 +27,17 @@ main{max-width:1180px;margin:0 auto;padding:8px 20px 40px;display:grid;grid-temp
 .empty{position:absolute;inset:0;display:grid;place-items:center;color:#8d8575;text-align:center;padding:20px}
 .sub{position:absolute;left:0;right:0;bottom:0;padding:10cqw 3cqw 3cqw;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1cqw;background:linear-gradient(transparent,rgba(0,0,0,.35));font-size:calc(1cqw*var(--k))}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:0 3.4em;font-size:1em}
-.w{display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;font-weight:900;text-shadow:0 .1em .35em rgba(0,0,0,.75),0 0 .08em #000}
-.w i{font-style:normal;color:var(--furi);font-size:2.3em;font-weight:500;min-height:1.3em;line-height:1.3em;white-space:nowrap}
+.w{display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;font-weight:900}
+.w i{font-style:normal;color:var(--furi);font-size:2.9em;font-weight:500;min-height:1.3em;line-height:1.3em;white-space:nowrap}
 .w b{font-size:5em;line-height:1.1;white-space:nowrap}
 .w u{text-decoration:none;font-size:3em;line-height:1.3;margin-top:.15em;white-space:nowrap}
-.plain{color:#fff;font-weight:900;text-align:center;font-size:4.4em;text-shadow:0 .1em .35em rgba(0,0,0,.75)}
+.plain{color:#fff;font-weight:900;text-align:center;font-size:4.4em}
 .plain small{display:block;font-size:.6em}
+.w i,.w b,.w u,.plain,.plain small{--o:max(.045em,.7px);text-shadow:calc(var(--o)*-1) 0 #000,var(--o) 0 #000,0 calc(var(--o)*-1) #000,0 var(--o) #000,calc(var(--o)*-1) calc(var(--o)*-1) #000,var(--o) calc(var(--o)*-1) #000,calc(var(--o)*-1) var(--o) #000,var(--o) var(--o) #000,0 .08em .3em rgba(0,0,0,.55)}
+.xfs{display:none;position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:3;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.3);padding:4px 16px;border-radius:999px}
+.stage.fs{aspect-ratio:auto;border-radius:0}
+.stage.fs .xfs{display:block}
+.stage.pfs{position:fixed;inset:0;z-index:100;width:100%;height:100%}
 .nofuri .w i{visibility:hidden}.noarti .w u{visibility:hidden}
 .tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:14px;color:var(--mute);font-size:13px}
 .tools label{display:flex;gap:6px;align-items:center;cursor:pointer}
@@ -56,7 +61,7 @@ code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:13px}
 </head>
 <body>
 <header>
-  <h1>言葉<span>·</span>Kotoba</h1>
+  <h1><span>山</span>sub</h1>
   <div class="bar">
     <input type="text" id="url" placeholder="Tempel link YouTube" aria-label="Link YouTube">
     <button class="pri" id="go">Muat</button>
@@ -71,6 +76,7 @@ code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:13px}
       <div id="player"></div>
       <div class="empty" id="empty">Tempel link YouTube di atas,<br>lalu buka file subtitle.</div>
       <div class="sub" id="sub"></div>
+      <button class="xfs" id="xfs" aria-label="Keluar layar penuh">✕ Keluar</button>
     </div>
     <div class="tools">
       <div class="group"><button id="prev" title="Kalimat sebelumnya (←)">‹</button><button id="next" title="Kalimat berikutnya (→)">›</button></div>
@@ -78,6 +84,7 @@ code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:13px}
       <label><input type="checkbox" id="furi" checked> Furigana</label>
       <label><input type="checkbox" id="arti" checked> Terjemahan</label>
       <select id="speed" aria-label="Kecepatan"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select>
+      <button id="fs">Layar penuh</button>
       <span class="sp"></span>
       <div class="group">Geser <button id="om">−</button><span id="ov" style="min-width:44px;text-align:center">0.0s</span><button id="op">+</button></div>
       <div class="group">Ukuran <button id="sm">A−</button><button id="sp">A+</button></div>
@@ -109,7 +116,7 @@ function loadVideo(id){
   pending=id;if(!ready)return;
   $('#empty').style.display='none';store.set('yt',id);
   if(player&&player.loadVideoById)player.loadVideoById(id);
-  else player=new YT.Player('player',{videoId:id,playerVars:{playsinline:1,rel:0,cc_load_policy:0}});
+  else player=new YT.Player('player',{videoId:id,playerVars:{playsinline:1,rel:0,cc_load_policy:0,fs:0}});
 }
 $('#go').onclick=()=>{const id=ytId($('#url').value);id?loadVideo(id):alert('Link YouTube tidak dikenali.')};
 $('#url').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
@@ -198,6 +205,32 @@ const setK=d=>{k=Math.min(1.6,Math.max(.6,k+d));$('#stage').style.setProperty('-
 $('#sm').onclick=()=>setK(-.1);$('#sp').onclick=()=>setK(.1);
 document.onkeydown=e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
+
+/* ---------- Layar penuh (subtitle ikut tampil) ---------- */
+const stage=$('#stage');
+const isFs=()=>document.fullscreenElement===stage||document.webkitFullscreenElement===stage;
+const syncFs=()=>stage.classList.toggle('fs',isFs()||stage.classList.contains('pfs'));
+async function enterFs(){
+  const r=stage.requestFullscreen||stage.webkitRequestFullscreen;
+  if(r){
+    try{await r.call(stage);try{await screen.orientation.lock('landscape')}catch(e){}}
+    catch(e){stage.classList.add('pfs')}
+  }else stage.classList.add('pfs');
+  syncFs();
+}
+function exitFs(){
+  if(isFs())(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  stage.classList.remove('pfs');
+  try{screen.orientation.unlock()}catch(e){}
+  syncFs();
+}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{
+  if(!isFs()){try{screen.orientation.unlock()}catch(e){}}
+  syncFs();
+}));
+$('#fs').onclick=()=>(isFs()||stage.classList.contains('pfs'))?exitFs():enterFs();
+$('#xfs').onclick=exitFs;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.contains('pfs'))exitFs()});
 
 /* ---------- Impor ---------- */
 $('#file').onchange=async e=>{const f=e.target.files[0];if(f){setCues(await f.text());e.target.value=''}};

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kotoba — nonton dan belajar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#efeae0;--panel:#f8f5ee;--ink:#26231e;--mute:#7a7366;--line:#d9d2c3;--acc:#8a4b34;--furi:#f1c04a;--k:1}
+@media(prefers-color-scheme:dark){:root{--bg:#171512;--panel:#201d19;--ink:#ece6da;--mute:#9a9283;--line:#343029;--acc:#d08a62}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif}
+header{max-width:1180px;margin:0 auto;padding:22px 20px 8px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+h1{margin:0;font:600 24px "Shippori Mincho",serif;letter-spacing:.04em}
+h1 span{color:var(--acc)}
+.bar{flex:1;display:flex;gap:8px;min-width:260px}
+input[type=text]{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:9px 12px;border-radius:8px;font:inherit}
+input:focus,button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button,.btn,select{background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:8px 13px;border-radius:8px;font:inherit;cursor:pointer}
+button:hover,.btn:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:8px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.stage{position:relative;aspect-ratio:16/9;background:#0d0c0a;border-radius:10px;overflow:hidden;container-type:inline-size}
+#player,#player iframe{position:absolute;inset:0;width:100%;height:100%}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:#8d8575;text-align:center;padding:20px}
+.sub{position:absolute;left:0;right:0;bottom:0;padding:10cqw 3cqw 3cqw;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1cqw;background:linear-gradient(transparent,rgba(0,0,0,.35));font-size:calc(1cqw*var(--k))}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:0 3.4em;font-size:1em}
+.w{display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;font-weight:900;text-shadow:0 .1em .35em rgba(0,0,0,.75),0 0 .08em #000}
+.w i{font-style:normal;color:var(--furi);font-size:2.3em;font-weight:500;min-height:1.3em;line-height:1.3em;white-space:nowrap}
+.w b{font-size:5em;line-height:1.1;white-space:nowrap}
+.w u{text-decoration:none;font-size:3em;line-height:1.3;margin-top:.15em;white-space:nowrap}
+.plain{color:#fff;font-weight:900;text-align:center;font-size:4.4em;text-shadow:0 .1em .35em rgba(0,0,0,.75)}
+.plain small{display:block;font-size:.6em}
+.nofuri .w i{visibility:hidden}.noarti .w u{visibility:hidden}
+.tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:14px;color:var(--mute);font-size:13px}
+.tools label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.tools .sp{flex:1}
+.group{display:flex;gap:4px;align-items:center}
+.group button{padding:5px 10px}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;max-height:calc(100vh - 110px);min-height:260px}
+@media(max-width:860px){.side{max-height:360px}}
+.side h2{margin:0;padding:12px 16px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+#list{overflow:auto;position:relative;flex:1}
+.item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:10px 16px}
+.item small{color:var(--mute);display:block;font-size:11px}
+.item.on{background:color-mix(in srgb,var(--acc) 14%,transparent);box-shadow:inset 3px 0 var(--acc)}
+.hint{padding:18px 16px;color:var(--mute);font-size:13px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:560px;width:calc(100% - 32px);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+textarea{width:100%;height:170px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.5 ui-monospace,monospace}
+code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:13px}
+.fmt{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <h1>言葉<span>·</span>Kotoba</h1>
+  <div class="bar">
+    <input type="text" id="url" placeholder="Tempel link YouTube" aria-label="Link YouTube">
+    <button class="pri" id="go">Muat</button>
+  </div>
+  <label class="btn">Buka subtitle<input type="file" id="file" accept=".ass,.ssa,.srt,.vtt,.txt" hidden></label>
+  <button id="paste">Tempel</button>
+</header>
+
+<main>
+  <section>
+    <div class="stage" id="stage">
+      <div id="player"></div>
+      <div class="empty" id="empty">Tempel link YouTube di atas,<br>lalu buka file subtitle.</div>
+      <div class="sub" id="sub"></div>
+    </div>
+    <div class="tools">
+      <div class="group"><button id="prev" title="Kalimat sebelumnya (←)">‹</button><button id="next" title="Kalimat berikutnya (→)">›</button></div>
+      <label><input type="checkbox" id="loop"> Ulang kalimat</label>
+      <label><input type="checkbox" id="furi" checked> Furigana</label>
+      <label><input type="checkbox" id="arti" checked> Terjemahan</label>
+      <select id="speed" aria-label="Kecepatan"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select>
+      <span class="sp"></span>
+      <div class="group">Geser <button id="om">−</button><span id="ov" style="min-width:44px;text-align:center">0.0s</span><button id="op">+</button></div>
+      <div class="group">Ukuran <button id="sm">A−</button><button id="sp">A+</button></div>
+    </div>
+  </section>
+  <aside class="side">
+    <h2><span>Subtitle</span><span id="count"></span></h2>
+    <div id="list"><div class="hint">Belum ada subtitle. Buka file <code>.ass</code>, <code>.srt</code>, <code>.vtt</code>, atau coba contoh.<br><br><button id="demo">Muat contoh</button></div></div>
+  </aside>
+</main>
+
+<dialog id="dlg">
+  <h3 style="margin-top:0;font-family:'Shippori Mincho',serif">Tempel subtitle</h3>
+  <textarea id="ta" placeholder="Tempel isi file .ass / .srt / .vtt di sini"></textarea>
+  <p class="fmt">Per kata, tulis <code>kotoba[furigana]{arti}</code>, dipisah spasi:<br><code>神社[じんじゃ]{kuil} や{dan}</code><br>Furigana dan arti boleh dikosongkan. Tanpa format ini, baris pertama jadi teks besar dan baris kedua jadi terjemahan.</p>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button id="cancel">Batal</button><button class="pri" id="ok">Pakai</button></div>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let player,ready=false,pending=store.get('yt'),cues=[],cur=-1,offset=0,k=1;
+
+/* ---------- YouTube ---------- */
+const ytId=u=>{u=u.trim();const m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:/^[\w-]{11}$/.test(u)?u:null};
+const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
+window.onYouTubeIframeAPIReady=()=>{ready=true;if(pending)loadVideo(pending)};
+function loadVideo(id){
+  pending=id;if(!ready)return;
+  $('#empty').style.display='none';store.set('yt',id);
+  if(player&&player.loadVideoById)player.loadVideoById(id);
+  else player=new YT.Player('player',{videoId:id,playerVars:{playsinline:1,rel:0,cc_load_policy:0}});
+}
+$('#go').onclick=()=>{const id=ytId($('#url').value);id?loadVideo(id):alert('Link YouTube tidak dikenali.')};
+$('#url').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+if(pending)$('#empty').style.display='none';
+
+/* ---------- Parser subtitle ---------- */
+const sec=s=>s.trim().replace(',','.').split(':').map(Number).reduce((a,b)=>a*60+b,0);
+const clean=t=>t.replace(/\\N|\\n/g,'\n').replace(/\{\\[^}]*\}/g,'').replace(/<[^>]+>/g,'').trim();
+function parse(txt){
+  txt=txt.replace(/\r/g,'').replace(/^\uFEFF/,'');const out=[];
+  if(/^\s*\[Script Info\]/m.test(txt)||/^Dialogue:/m.test(txt)){
+    txt.split('\n').forEach(l=>{
+      const m=l.match(/^Dialogue:\s*[^,]*,([^,]+),([^,]+),(?:[^,]*,){6}(.*)$/);
+      if(m)out.push({s:sec(m[1]),e:sec(m[2]),t:clean(m[3])});
+    });
+  }else{
+    txt.split(/\n\s*\n/).forEach(b=>{
+      const L=b.split('\n'),i=L.findIndex(x=>x.includes('-->'));
+      if(i<0)return;
+      const [a,c]=L[i].split('-->');
+      out.push({s:sec(a),e:sec(c.trim().split(/\s/)[0]),t:clean(L.slice(i+1).join('\n'))});
+    });
+  }
+  return out.filter(c=>c.t&&!isNaN(c.s)&&!isNaN(c.e)).sort((a,b)=>a.s-b.s);
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TOK=/([^\s\[\]{}]+)(?:\[([^\]]*)\])?(?:\{([^}]*)\})?/g;
+function tokens(line){return [...line.matchAll(TOK)].map(m=>({t:m[1],f:m[2]||'',a:m[3]||''}))}
+const isTok=t=>/[\[{]/.test(t);
+const plainText=t=>t.split('\n').map(l=>isTok(l)?tokens(l).map(x=>x.t).join(' '):l).join(' ');
+
+/* ---------- Tampilan ---------- */
+function render(c){
+  const el=$('#sub');
+  if(!c){el.innerHTML='';return}
+  if(isTok(c.t)){
+    el.innerHTML=c.t.split('\n').map(l=>'<div class="row">'+tokens(l).map(x=>`<span class="w"><i>${esc(x.f)}</i><b>${esc(x.t)}</b><u>${esc(x.a)}</u></span>`).join('')+'</div>').join('');
+  }else{
+    const [a,...r]=c.t.split('\n');
+    el.innerHTML=`<div class="plain">${esc(a)}${r.length?`<small>${esc(r.join(' '))}</small>`:''}</div>`;
+  }
+}
+function buildList(){
+  const l=$('#list');
+  l.innerHTML=cues.length?'':'<div class="hint">Subtitle kosong atau formatnya tidak terbaca.</div>';
+  cues.forEach((c,i)=>{
+    const b=document.createElement('button');b.className='item';
+    const m=Math.floor(c.s/60),s=Math.floor(c.s%60);
+    b.innerHTML=`<small>${m}:${String(s).padStart(2,'0')}</small>${esc(plainText(c.t))}`;
+    b.onclick=()=>seek(i);l.appendChild(b);
+  });
+  $('#count').textContent=cues.length?cues.length+' baris':'';
+  cur=-1;render(null);
+}
+function setCues(txt){cues=parse(txt);buildList()}
+function seek(i){
+  if(!cues[i]||!player||!player.seekTo)return;
+  player.seekTo(Math.max(0,cues[i].s+offset),true);player.playVideo();
+}
+
+/* ---------- Sinkronisasi ---------- */
+setInterval(()=>{
+  if(!cues.length||!player||!player.getCurrentTime)return;
+  const t=player.getCurrentTime()-offset;
+  if($('#loop').checked&&cur>=0&&t>=cues[cur].e){seek(cur);return}
+  let i=cues.findIndex(c=>t>=c.s&&t<c.e);
+  if(i===cur)return;
+  cur=i;render(cues[i]);
+  document.querySelectorAll('.item.on').forEach(n=>n.classList.remove('on'));
+  const n=$('#list').children[i];
+  if(n){n.classList.add('on');const p=$('#list');p.scrollTop=n.offsetTop-p.clientHeight/2+n.clientHeight/2}
+},80);
+
+/* ---------- Kontrol ---------- */
+const step=d=>{const t=player&&player.getCurrentTime?player.getCurrentTime()-offset:0;
+  let i=d>0?cues.findIndex(c=>c.s>t+.05):[...cues].reverse().findIndex(c=>c.s<t-.8);
+  if(d<0&&i>=0)i=cues.length-1-i;
+  if(i>=0)seek(i)};
+$('#next').onclick=()=>step(1);$('#prev').onclick=()=>step(-1);
+$('#furi').onchange=e=>$('#stage').classList.toggle('nofuri',!e.target.checked);
+$('#arti').onchange=e=>$('#stage').classList.toggle('noarti',!e.target.checked);
+$('#speed').onchange=e=>player&&player.setPlaybackRate&&player.setPlaybackRate(+e.target.value);
+const setOff=d=>{offset=Math.round((offset+d)*10)/10;$('#ov').textContent=(offset>0?'+':'')+offset.toFixed(1)+'s'};
+$('#om').onclick=()=>setOff(-.5);$('#op').onclick=()=>setOff(.5);
+const setK=d=>{k=Math.min(1.6,Math.max(.6,k+d));$('#stage').style.setProperty('--k',k)};
+$('#sm').onclick=()=>setK(-.1);$('#sp').onclick=()=>setK(.1);
+document.onkeydown=e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
+
+/* ---------- Impor ---------- */
+$('#file').onchange=async e=>{const f=e.target.files[0];if(f){setCues(await f.text());e.target.value=''}};
+$('#paste').onclick=()=>$('#dlg').showModal();
+$('#cancel').onclick=()=>$('#dlg').close();
+$('#ok').onclick=()=>{setCues($('#ta').value);$('#dlg').close()};
+$('#demo').onclick=()=>setCues(`1
+00:00:02,000 --> 00:00:07,000
+こういう{seperti ini} 小さい{kecil} 神社[じんじゃ]{kuil}
+や{dan} 図書館[としょかん]{perpustakaan}
+
+2
+00:00:08,000 --> 00:00:12,000
+私[わたし]{saya} は{(partikel)} 日本語[にほんご]{bahasa Jepang} を{(partikel)} 勉強[べんきょう]{belajar}`);
+</script>
+</body>
+</html>
